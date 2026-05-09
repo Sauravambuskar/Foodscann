@@ -206,6 +206,13 @@ router.post("/orders", async (req, res): Promise<void> => {
     await recalcOrderTotals(order.id, Number(order.discount));
   }
 
+  if (parsed.data.tableId) {
+    await db
+      .update(diningTablesTable)
+      .set({ status: "occupied" })
+      .where(eq(diningTablesTable.id, parsed.data.tableId));
+  }
+
   const fullOrder = await getOrderWithItems(order.id);
   res.status(201).json(fullOrder);
 });
@@ -260,6 +267,19 @@ router.patch("/orders/:id", async (req, res): Promise<void> => {
 
   if (parsed.data.discount != null) {
     await recalcOrderTotals(params.data.id, parsed.data.discount);
+  }
+
+  if (parsed.data.status === "completed" || parsed.data.status === "cancelled") {
+    const [order] = await db
+      .select({ tableId: ordersTable.tableId })
+      .from(ordersTable)
+      .where(eq(ordersTable.id, params.data.id));
+    if (order?.tableId) {
+      await db
+        .update(diningTablesTable)
+        .set({ status: "available" })
+        .where(eq(diningTablesTable.id, order.tableId));
+    }
   }
 
   const fullOrder = await getOrderWithItems(params.data.id);

@@ -201,7 +201,7 @@ export default function POS() {
               >
                 All Items
               </Button>
-              {categories?.map(cat => (
+              {categories?.filter(cat => cat.name !== "All Items").map(cat => (
                 <Button
                   key={cat.id}
                   variant={activeCategory === cat.id ? "default" : "outline"}
