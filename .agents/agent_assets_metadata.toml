@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "iMA7pvNaVMHAHEblraHSG"
+uri = "file://artifacts/foodscan-pos/public/burger.jpg"
+type = "image"
+title = "burger food photography"
